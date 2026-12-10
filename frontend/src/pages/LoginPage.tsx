@@ -1,10 +1,16 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { login, WrongLoginError } from '../api/auth';
-import { EyeIcon, EyeOffIcon, GiftIcon, GitHubIcon } from '../components/icons';
+import AuthLayout from '../components/AuthLayout';
+import FormField, { inputClass } from '../components/FormField';
+import { EyeIcon, EyeOffIcon, GitHubIcon } from '../components/icons';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+
+  // Green message from another page, e.g. "Account created! Please log in."
+  const location = useLocation();
+  const successMessage: string | undefined = location.state?.message;
 
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,106 +49,97 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen justify-center bg-page px-6 py-10 font-sans text-ink sm:items-center">
-      {/* On mobile there is no card, from "sm" (640px) on there is a white card */}
-      <div className="w-full max-w-sm sm:max-w-md sm:rounded-2xl sm:border sm:border-gray-200 sm:bg-white sm:px-14 sm:py-12">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-brand text-white">
-          <GiftIcon className="size-8" />
-        </div>
-
-        <h1 className="mt-4 text-center text-3xl font-bold">Welcome to FreeFinds</h1>
-        <p className="mt-2 text-center text-gray-600">
-          Share what you don't need, find what you do.
+    <AuthLayout
+      title="Welcome to FreeFinds"
+      subtitle="Share what you don't need, find what you do."
+    >
+      {successMessage && (
+        <p role="status" className="mt-6 rounded-lg bg-green-50 px-4 py-3 text-brand">
+          {successMessage}
         </p>
+      )}
 
-        <form onSubmit={handleSubmit} noValidate className="mt-8">
-          <fieldset className="rounded-lg border border-gray-300 bg-white px-3 pb-2 focus-within:border-brand">
-            <legend className="px-1 text-sm font-semibold text-gray-700">
-              <label htmlFor="usernameOrEmail">Username or email</label>
-            </legend>
+      <form onSubmit={handleSubmit} noValidate className="mt-8">
+        <FormField id="usernameOrEmail" label="Username or email">
+          <input
+            id="usernameOrEmail"
+            type="text"
+            autoComplete="username"
+            placeholder="e.g. ali_k or ali@example.com"
+            value={usernameOrEmail}
+            onChange={(event) => setUsernameOrEmail(event.target.value)}
+            className={inputClass}
+          />
+        </FormField>
+
+        <FormField id="password" label="Password" className="mt-4">
+          <div className="flex items-center gap-2">
             <input
-              id="usernameOrEmail"
-              type="text"
-              autoComplete="username"
-              placeholder="e.g. ali_k or ali@example.com"
-              value={usernameOrEmail}
-              onChange={(event) => setUsernameOrEmail(event.target.value)}
-              className="w-full bg-transparent py-1 outline-none placeholder:text-gray-400"
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className={inputClass}
             />
-          </fieldset>
-
-          <fieldset className="mt-4 rounded-lg border border-gray-300 bg-white px-3 pb-2 focus-within:border-brand">
-            <legend className="px-1 text-sm font-semibold text-gray-700">
-              <label htmlFor="password">Password</label>
-            </legend>
-            <div className="flex items-center gap-2">
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className="w-full bg-transparent py-1 outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="text-gray-500 hover:text-ink"
-              >
-                {showPassword ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />}
-              </button>
-            </div>
-          </fieldset>
-
-          {emptyMessage && <p className="mt-2 text-sm text-red-700">{emptyMessage}</p>}
-
-          <div className="mt-3 text-right">
-            <Link
-              to="/forgot-password"
-              className="text-sm font-semibold text-brand underline hover:text-brand-dark"
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="text-gray-500 hover:text-ink"
             >
-              Forgot password?
-            </Link>
+              {showPassword ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />}
+            </button>
           </div>
+        </FormField>
 
-          {errorBox && (
-            <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-red-700">
-              {errorBox}
-            </p>
-          )}
+        {emptyMessage && <p className="mt-2 text-sm text-red-700">{emptyMessage}</p>}
 
-          <button
-            type="submit"
-            disabled={isSending}
-            className="mt-4 w-full rounded-lg bg-brand py-3 font-semibold text-white hover:bg-brand-dark disabled:opacity-70"
+        <div className="mt-3 text-right">
+          <Link
+            to="/forgot-password"
+            className="text-sm font-semibold text-brand underline hover:text-brand-dark"
           >
-            {isSending ? 'Logging in…' : 'Log in'}
-          </button>
-        </form>
-
-        <div className="my-6 flex items-center gap-4 text-sm text-gray-500">
-          <span className="h-px flex-1 bg-gray-200" />
-          or
-          <span className="h-px flex-1 bg-gray-200" />
+            Forgot password?
+          </Link>
         </div>
 
-        {/* The backend route for GitHub login is built in a later issue */}
-        <a
-          href="/api/auth/github"
-          className="flex w-full items-center justify-center gap-3 rounded-lg bg-ink py-3 font-semibold text-white hover:bg-black"
-        >
-          <GitHubIcon className="size-5" />
-          Log in with GitHub
-        </a>
+        {errorBox && (
+          <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-red-700">
+            {errorBox}
+          </p>
+        )}
 
-        <p className="mt-6 text-center text-gray-600">
-          No account yet?{' '}
-          <Link to="/signup" className="font-semibold text-brand underline hover:text-brand-dark">
-            Sign up
-          </Link>
-        </p>
+        <button
+          type="submit"
+          disabled={isSending}
+          className="mt-4 w-full rounded-lg bg-brand py-3 font-semibold text-white hover:bg-brand-dark disabled:opacity-70"
+        >
+          {isSending ? 'Logging in…' : 'Log in'}
+        </button>
+      </form>
+
+      <div className="my-6 flex items-center gap-4 text-sm text-gray-500">
+        <span className="h-px flex-1 bg-gray-200" />
+        or
+        <span className="h-px flex-1 bg-gray-200" />
       </div>
-    </main>
+
+      {/* The backend route for GitHub login is built in a later issue */}
+      <a
+        href="/api/auth/github"
+        className="flex w-full items-center justify-center gap-3 rounded-lg bg-ink py-3 font-semibold text-white hover:bg-black"
+      >
+        <GitHubIcon className="size-5" />
+        Log in with GitHub
+      </a>
+
+      <p className="mt-6 text-center text-gray-600">
+        No account yet?{' '}
+        <Link to="/signup" className="font-semibold text-brand underline hover:text-brand-dark">
+          Sign up
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }
