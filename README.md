@@ -10,7 +10,7 @@ FreeFinds brings these items online. Anyone can post an item in under a minute w
 🌐 **Live app:** `https://freefinds.onrender.com` *(coming soon)*
 📐 **Mockups:** [`docs/mockups`](docs/mockups)
 ✅ **Code quality:** SonarQube Quality Gate badge *(coming soon)*  
-⚙️ **CI:** GitHub Actions status badge *(coming soon)*
+⚙️ **CI:** [![CI](https://github.com/mustafa-mohammady/freefinds/actions/workflows/ci.yml/badge.svg)](https://github.com/mustafa-mohammady/freefinds/actions/workflows/ci.yml)
 
 <img src="docs/mockups/AllItems.png" alt="FreeFinds – All items page" width="800">
 
