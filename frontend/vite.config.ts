@@ -5,4 +5,10 @@ import { defineConfig } from 'vite';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    // Send /api requests to the backend (PORT in backend/.env)
+    proxy: {
+      '/api': 'http://localhost:3001',
+    },
+  },
 });
