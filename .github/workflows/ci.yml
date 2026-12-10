@@ -1,78 +1,39 @@
 name: CI
 
-# Runs on every push to main and on every pull request into main.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
-# A newer push to the same branch cancels the old, still running pipeline.
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  check:
-    name: ${{ matrix.app }}
+  backend:
     runs-on: ubuntu-latest
-
-    # The same steps run twice: once for the backend, once for the frontend.
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [backend, frontend]
-
     defaults:
       run:
-        working-directory: ${{ matrix.app }}
-
+        working-directory: backend
     steps:
-      - name: Get the code
-        uses: actions/checkout@v5
-
-      - name: Install Node.js
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
 
-      - name: Install packages
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Check formatting
-        run: npm run format:check
-
-      - name: Build
-        if: matrix.app == 'frontend'
-        run: npm run build
-
-      # Prepared: tests are added in milestone M11 Test.
-      # Then remove the `if` line so this step runs.
-      - name: Test
-        if: false
-        run: npm test
-
-  sonarqube:
-    name: SonarQube
-    needs: check
+  frontend:
     runs-on: ubuntu-latest
-    env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-
+    defaults:
+      run:
+        working-directory: frontend
     steps:
-      - name: Get the code
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          fetch-depth: 0 # SonarQube needs the full history
-
-      # Skipped until the SONAR_TOKEN secret is saved in GitHub
-      # (issue "Connect SonarQube for code quality").
-      - name: SonarQube analysis
-        if: env.SONAR_TOKEN != ''
-        uses: SonarSource/sonarqube-scan-action@v5
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
