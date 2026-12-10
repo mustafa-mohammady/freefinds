@@ -4,6 +4,7 @@ import { signup } from '../api/auth';
 import AuthLayout from '../components/AuthLayout';
 import FormField, { inputClass } from '../components/FormField';
 import { GitHubIcon } from '../components/icons';
+import { isValidEmail } from '../utils/validation';
 
 type Errors = {
   empty?: string;
@@ -20,7 +21,7 @@ function checkForm(username: string, email: string, password: string, repeatPass
     errors.empty = 'Please fill in all fields';
     return errors;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+  if (!isValidEmail(email)) {
     errors.email = 'Please enter a valid email';
   }
   if (password.length < 8) {

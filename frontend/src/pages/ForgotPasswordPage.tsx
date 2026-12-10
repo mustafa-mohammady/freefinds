@@ -11,6 +11,7 @@ import CodeInput from '../components/CodeInput';
 import FormField, { inputClass } from '../components/FormField';
 import { ArrowLeftIcon, CheckIcon, LockIcon, MailIcon } from '../components/icons';
 import StepLayout from '../components/StepLayout';
+import { isValidEmail } from '../utils/validation';
 
 type Step = 'email' | 'code' | 'password' | 'done' | 'expired';
 
@@ -81,7 +82,7 @@ export default function ForgotPasswordPage() {
   function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!isValidEmail(email)) {
       setError('Please enter a valid email');
       return;
     }
