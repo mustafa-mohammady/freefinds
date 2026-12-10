@@ -79,14 +79,14 @@ export default function ForgotPasswordPage() {
     }
   }
 
-  function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
     if (!isValidEmail(email)) {
       setError('Please enter a valid email');
       return;
     }
-    sendCode();
+    await sendCode();
   }
 
   // ---------- Step 2: code ----------
