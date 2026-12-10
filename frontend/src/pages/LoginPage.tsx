@@ -13,6 +13,7 @@ export default function LoginPage() {
 
   // Red text under the fields (empty input)
   const [emptyMessage, setEmptyMessage] = useState('');
+
   // Red box above the button (wrong data or server problem)
   const [errorBox, setErrorBox] = useState('');
 
@@ -29,7 +30,7 @@ export default function LoginPage() {
     setIsSending(true);
     try {
       await login(usernameOrEmail.trim(), password);
-      navigate('/'); // All items
+      navigate('/');
     } catch (error) {
       if (error instanceof WrongLoginError) {
         setErrorBox('Wrong username, email or password');
