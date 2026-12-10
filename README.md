@@ -9,7 +9,7 @@ FreeFinds brings these items online. Anyone can post an item in under a minute w
 <!-- Replace the two placeholders below when the app is online and SonarQube is connected -->
 🌐 **Live app:** `https://freefinds.onrender.com` *(coming soon)*
 📐 **Mockups:** [`docs/mockups`](docs/mockups)
-✅ **Code quality:** SonarQube Quality Gate badge *(coming soon)*  
+✅ **Code quality:** [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=mustafa-mohammady_freefinds&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=mustafa-mohammady_freefinds)  
 ⚙️ **CI:** [![CI](https://github.com/mustafa-mohammady/freefinds/actions/workflows/ci.yml/badge.svg)](https://github.com/mustafa-mohammady/freefinds/actions/workflows/ci.yml)
 
 <img src="docs/mockups/AllItems.png" alt="FreeFinds – All items page" width="800">
