@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
+import AppLayout from './components/layout/AppLayout';
 import ComingSoonPage from './pages/ComingSoonPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
@@ -8,11 +9,26 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Pages without the app layout */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        {/* These pages are built in later issues */}
-        <Route path="/" element={<ComingSoonPage title="All items" />} />
+
+        {/* Pages with sidebar, header and bottom bar (built in later issues) */}
+        <Route element={<AppLayout />}>
+          <Route
+            path="/"
+            element={
+              <ComingSoonPage
+                title="Free items"
+                subtitle="Shared by people near you · newest first"
+              />
+            }
+          />
+          <Route path="/add" element={<ComingSoonPage title="Add a free item" />} />
+          <Route path="/my-items" element={<ComingSoonPage title="My items" />} />
+          <Route path="/profile" element={<ComingSoonPage title="Profile" />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

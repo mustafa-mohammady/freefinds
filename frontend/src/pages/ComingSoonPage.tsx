@@ -1,14 +1,18 @@
-import { Link } from 'react-router';
+import PageHeader from '../components/PageHeader';
 
-// Temporary page for screens that are built in later issues
-export default function ComingSoonPage({ title }: { title: string }) {
+type ComingSoonPageProps = {
+  title: string;
+  subtitle?: string;
+};
+
+// Temporary page inside the app layout, for pages built in later issues
+export default function ComingSoonPage({ title, subtitle }: ComingSoonPageProps) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-page font-sans text-ink">
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="text-gray-600">This page is coming soon.</p>
-      <Link to="/login" className="font-semibold text-brand underline">
-        Back to log in
-      </Link>
-    </main>
+    <>
+      <PageHeader title={title} subtitle={subtitle} />
+      <p className="rounded-xl border border-gray-200 bg-white p-6 text-gray-600">
+        This page is coming soon.
+      </p>
+    </>
   );
 }
