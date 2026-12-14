@@ -4,6 +4,7 @@ import { signup } from '../api/auth';
 import AuthLayout from '../components/AuthLayout';
 import FormField, { inputClass } from '../components/FormField';
 import { GitHubIcon } from '../components/icons';
+import { loginWithGitHub } from '../lib/authClient';
 import { isValidEmail } from '../utils/validation';
 
 type Errors = {
@@ -162,14 +163,14 @@ export default function SignupPage() {
         <span className="h-px flex-1 bg-gray-200" />
       </div>
 
-      {/* The backend route for GitHub login is built in a later issue */}
-      <a
-        href="/api/auth/github"
+      <button
+        type="button"
+        onClick={loginWithGitHub}
         className="flex w-full items-center justify-center gap-3 rounded-lg bg-ink py-3 font-semibold text-white hover:bg-black"
       >
         <GitHubIcon className="size-5" />
         Sign up with GitHub
-      </a>
+      </button>
 
       <p className="mt-6 text-center text-gray-600">
         Already have an account?{' '}
