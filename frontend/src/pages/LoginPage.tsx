@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { login, WrongLoginError } from '../api/auth';
 import AuthLayout from '../components/AuthLayout';
 import FormField, { inputClass } from '../components/FormField';
 import { EyeIcon, EyeOffIcon, GitHubIcon } from '../components/icons';
+import { loginWithGitHub } from '../lib/authClient';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -20,8 +21,12 @@ export default function LoginPage() {
   // Red text under the fields (empty input)
   const [emptyMessage, setEmptyMessage] = useState('');
 
-  // Red box above the button (wrong data or server problem)
-  const [errorBox, setErrorBox] = useState('');
+  // Red box above the button (wrong data or server problem).
+  // The backend sends us back to /login?error=github when GitHub login fails.
+  const [searchParams] = useSearchParams();
+  const [errorBox, setErrorBox] = useState(
+    searchParams.get('error') === 'github' ? 'GitHub login failed. Please try again.' : '',
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -125,14 +130,14 @@ export default function LoginPage() {
         <span className="h-px flex-1 bg-gray-200" />
       </div>
 
-      {/* The backend route for GitHub login is built in a later issue */}
-      <a
-        href="/api/auth/github"
+      <button
+        type="button"
+        onClick={loginWithGitHub}
         className="flex w-full items-center justify-center gap-3 rounded-lg bg-ink py-3 font-semibold text-white hover:bg-black"
       >
         <GitHubIcon className="size-5" />
         Log in with GitHub
-      </a>
+      </button>
 
       <p className="mt-6 text-center text-gray-600">
         No account yet?{' '}
