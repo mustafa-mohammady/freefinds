@@ -9,7 +9,6 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-page font-sans text-ink">
       <Sidebar />
-
       {/* md:pl-60 leaves room for the sidebar, pb-24 for the bottom bar */}
       <div className="pb-24 md:pb-0 md:pl-60">
         <Header />
@@ -17,7 +16,6 @@ export default function AppLayout() {
           <Outlet />
         </main>
       </div>
-
       <BottomBar />
     </div>
   );
