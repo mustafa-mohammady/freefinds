@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
 import { uploadImages } from '../config/cloudinary';
 import { Item } from '../models/Item';
-import { checkNewItem } from '../validators/itemValidator';
+import { findAvailableItems } from '../services/itemService';
+import { checkNewItem, readListFilters } from '../validators/itemValidator';
 
 // POST /api/items   form data: title, category, address, latitude, longitude, details, photos
 export async function addItem(req: Request, res: Response) {
@@ -24,4 +25,14 @@ export async function addItem(req: Request, res: Response) {
   });
 
   res.status(201).json(item);
+}
+
+// GET /api/items?q=&category=&lat=&lng=&km=&sort=&page=
+export async function listItems(req: Request, res: Response) {
+  const { filters, error } = readListFilters(req.query as Record<string, string>);
+  if (!filters) {
+    return res.status(400).json({ message: error });
+  }
+
+  res.json(await findAvailableItems(filters));
 }
