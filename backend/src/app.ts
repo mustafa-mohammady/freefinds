@@ -1,7 +1,8 @@
 import { toNodeHandler } from 'better-auth/node';
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { auth } from './lib/auth';
 import { authRoutes } from './routes/authRoutes';
+import { itemRoutes } from './routes/itemRoutes';
 export const app = express();
 
 // Do not tell visitors that the server uses Express (security)
@@ -19,4 +20,15 @@ app.use(express.json());
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK' });
+});
+
+// Items
+app.use('/api/items', itemRoutes);
+
+// Errors that no route handled (e.g. Cloudinary or database down)
+// Express needs all 4 parameters to know this is the error handler
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+app.use((error: Error, req: Request, res: Response, _next: NextFunction) => {
+  console.error(error);
+  res.status(500).json({ message: 'Something went wrong. Please try again.' });
 });

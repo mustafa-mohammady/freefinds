@@ -178,3 +178,69 @@ export function ChevronDownIcon({ className }: IconProps) {
     </OutlineIcon>
   );
 }
+
+export function UploadIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M12 15V3" />
+      <path d="m7 8 5-5 5 5" />
+      <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+    </OutlineIcon>
+  );
+}
+
+export function CameraIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </OutlineIcon>
+  );
+}
+
+export function CrosshairIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+    </OutlineIcon>
+  );
+}
+
+export function CloseIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M18 6 6 18M6 6l12 12" />
+    </OutlineIcon>
+  );
+}
+
+export function ArrowUpIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M12 19V5" />
+      <path d="m5 12 7-7 7 7" />
+    </OutlineIcon>
+  );
+}
+
+export function TrashIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M4 7h16" />
+      <path d="M10 11v6M14 11v6" />
+      <path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13" />
+      <path d="M9 7V4h6v3" />
+    </OutlineIcon>
+  );
+}
+
+export function WarningIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M12 3 2 20h20Z" />
+      <path d="M12 10v4" />
+      <path d="M12 17h.01" />
+    </OutlineIcon>
+  );
+}
