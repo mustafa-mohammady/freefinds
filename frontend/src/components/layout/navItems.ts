@@ -9,6 +9,3 @@ export const navItems = [
 
 // Only in the BottomBar (on desktop the Header links to the profile)
 export const profileItem = { to: '/profile', mobileLabel: 'Profile', icon: UserIcon };
-
-// Test user until the "Current user API" issue is done
-export const testUser = { name: 'Ali Karimi', firstName: 'Ali' };
