@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { uploadImages } from '../config/cloudinary';
 import { Item } from '../models/Item';
-import { findAvailableItems } from '../services/itemService';
+import { findAvailableItems, findMyItems } from '../services/itemService';
 import { checkNewItem, readListFilters } from '../validators/itemValidator';
 
 // POST /api/items   form data: title, category, address, latitude, longitude, details, photos
@@ -35,4 +35,9 @@ export async function listItems(req: Request, res: Response) {
   }
 
   res.json(await findAvailableItems(filters));
+}
+
+// GET /api/items/mine   own items, available and taken
+export async function listMyItems(_req: Request, res: Response) {
+  res.json(await findMyItems(res.locals.userId));
 }

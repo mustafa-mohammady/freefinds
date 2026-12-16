@@ -112,3 +112,17 @@ export async function findAvailableItems(filters: ListFilters) {
 
   return { items, page, hasMore: found.length > PAGE_SIZE };
 }
+
+// The logged-in user's own items (available and taken), newest first
+export async function findMyItems(userId: string) {
+  const items = await Item.find({ owner: userId }).sort({ createdAt: -1 });
+
+  return items.map((item) => ({
+    id: item.id,
+    title: item.title,
+    status: item.status,
+    cover: thumbnailUrl(item.photos[0].publicId),
+    photoCount: item.photos.length,
+    createdAt: item.createdAt,
+  }));
+}
