@@ -4,6 +4,7 @@ import MessageProvider from './components/messages/MessageProvider';
 import AddItemPage from './pages/AddItemPage';
 import AllItemsPage from './pages/AllItemsPage';
 import ComingSoonPage from './pages/ComingSoonPage';
+import EditItemPage from './pages/EditItemPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
 import MyItemsPage from './pages/MyItemsPage';
@@ -24,6 +25,7 @@ function App() {
             <Route path="/" element={<AllItemsPage />} />
             <Route path="/add" element={<AddItemPage />} />
             <Route path="/my-items" element={<MyItemsPage />} />
+            <Route path="/my-items/:id/edit" element={<EditItemPage />} />
             <Route path="/profile" element={<ComingSoonPage title="Profile" />} />
           </Route>
         </Routes>

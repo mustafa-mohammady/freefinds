@@ -62,7 +62,7 @@ export default function MyItemRow({ item, onToggleStatus, onDelete }: MyItemRowP
           </span>
         </button>
         <Link
-          to={`/items/${item.id}/edit`}
+          to={`/my-items/${item.id}/edit`}
           className={`${button} border-gray-300 hover:bg-gray-50`}
         >
           <PencilIcon className="hidden size-5 md:block" />

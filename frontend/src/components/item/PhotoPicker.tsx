@@ -1,7 +1,8 @@
 import { useState, type DragEvent } from 'react';
 import { CameraIcon, CloseIcon, UploadIcon } from '../icons';
 
-export type Photo = { file: File; preview: string };
+// A new photo has a file. A photo that is already saved (Edit item) has a publicId.
+export type Photo = { preview: string; file?: File; publicId?: string };
 
 type PhotoPickerProps = {
   photos: Photo[];
@@ -30,7 +31,7 @@ export default function PhotoPicker({ photos, onChange, onError }: PhotoPickerPr
   }
 
   function remove(photo: Photo) {
-    URL.revokeObjectURL(photo.preview);
+    if (photo.file) URL.revokeObjectURL(photo.preview);
     onChange(photos.filter((p) => p !== photo));
   }
 
@@ -58,8 +59,14 @@ export default function PhotoPicker({ photos, onChange, onError }: PhotoPickerPr
           <img
             src={photo.preview}
             alt={index === 0 ? 'Cover photo' : `Photo ${index + 1}`}
-            className="size-full rounded-lg object-cover"
+            className={`size-full rounded-lg object-cover ${index === 0 ? 'ring-2 ring-brand' : ''}`}
           />
+          {/* The first photo is the cover shown in the lists */}
+          {index === 0 && (
+            <span className="absolute bottom-1.5 left-1.5 rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">
+              Cover
+            </span>
+          )}
           <button
             type="button"
             onClick={() => remove(photo)}
