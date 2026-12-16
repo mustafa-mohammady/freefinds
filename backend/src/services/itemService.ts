@@ -46,6 +46,19 @@ export async function findAvailableItems(filters: ListFilters) {
         pipeline: [
           { $match: { $expr: { $eq: ['$item', '$$itemId'] } } },
           { $sort: { createdAt: -1 } },
+          // Who wrote it: only name and picture
+          {
+            $lookup: {
+              from: 'user',
+              localField: 'author',
+              foreignField: '_id',
+              pipeline: [{ $project: { _id: 0, name: 1, image: 1 } }],
+              as: 'author',
+            },
+          },
+          {
+            $project: { _id: 0, id: '$_id', text: 1, createdAt: 1, author: { $first: '$author' } },
+          },
         ],
         as: 'comments',
       },

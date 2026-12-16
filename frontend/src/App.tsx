@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import AppLayout from './components/layout/AppLayout';
 import MessageProvider from './components/messages/MessageProvider';
 import AddItemPage from './pages/AddItemPage';
+import AllItemsPage from './pages/AllItemsPage';
 import ComingSoonPage from './pages/ComingSoonPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
@@ -19,15 +20,7 @@ function App() {
 
           {/* Pages with sidebar, header and bottom bar (built in later issues) */}
           <Route element={<AppLayout />}>
-            <Route
-              path="/"
-              element={
-                <ComingSoonPage
-                  title="Free items"
-                  subtitle="Shared by people near you · newest first"
-                />
-              }
-            />
+            <Route path="/" element={<AllItemsPage />} />
             <Route path="/add" element={<AddItemPage />} />
             <Route path="/my-items" element={<ComingSoonPage title="My items" />} />
             <Route path="/profile" element={<ComingSoonPage title="Profile" />} />

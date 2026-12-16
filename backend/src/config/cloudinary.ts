@@ -42,12 +42,12 @@ export async function deleteImage(publicId: string) {
   await cloudinary.uploader.destroy(publicId);
 }
 
-// Small square picture for lists
+// Smaller square picture for lists and the feed
 export function thumbnailUrl(publicId: string) {
   return cloudinary.url(publicId, {
     secure: true,
     transformation: [
-      { width: 400, height: 400, crop: 'fill', quality: 'auto', fetch_format: 'auto' },
+      { width: 800, height: 800, crop: 'fill', quality: 'auto', fetch_format: 'auto' },
     ],
   });
 }
