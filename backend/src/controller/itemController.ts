@@ -29,7 +29,7 @@ export async function addItem(req: Request, res: Response) {
 
 // GET /api/items?q=&category=&lat=&lng=&km=&sort=&page=
 export async function listItems(req: Request, res: Response) {
-  const { filters, error } = readListFilters(req.query as Record<string, string>);
+  const { filters, error } = readListFilters(req.query);
   if (!filters) {
     return res.status(400).json({ message: error });
   }

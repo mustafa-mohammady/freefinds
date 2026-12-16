@@ -56,11 +56,11 @@ export default function LocationField({ id, address, onChange }: LocationFieldPr
             placeholder="Address or area"
             value={text}
             onChange={(event) => setText(event.target.value)}
-            onBlur={search}
+            onBlur={() => void search()}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 event.preventDefault();
-                search();
+                void search();
               }
             }}
             className={inputClass}
