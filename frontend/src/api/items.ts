@@ -14,3 +14,52 @@ export async function addItem(formData: FormData) {
   }
   return data;
 }
+
+// ---------- Items list (feed) ----------
+
+export type Person = { name: string; image?: string };
+
+export type FeedComment = { id: string; text: string; createdAt: string; author?: Person };
+
+export type FeedItem = {
+  id: string;
+  title: string;
+  details?: string;
+  category: string;
+  photos: string[];
+  distanceKm?: number;
+  owner: Person | null;
+  createdAt: string;
+  commentCount: number;
+  comments: FeedComment[]; // the two newest
+};
+
+export type FeedFilters = {
+  q: string;
+  category: string; // '' = all
+  address: string;
+  point: { lat: number; lng: number } | null;
+  km: string; // '1' | '2' | '5' | '10' | '25' | 'any'
+  sort: 'newest' | 'nearest' | 'comments';
+};
+
+export async function listItems(
+  filters: FeedFilters,
+  page: number,
+  signal?: AbortSignal,
+): Promise<{ items: FeedItem[]; hasMore: boolean }> {
+  const params = new URLSearchParams({ sort: filters.sort, page: String(page) });
+  if (filters.q.trim()) params.set('q', filters.q.trim());
+  if (filters.category) params.set('category', filters.category);
+  if (filters.point) {
+    params.set('lat', String(filters.point.lat));
+    params.set('lng', String(filters.point.lng));
+    params.set('km', filters.km);
+  }
+
+  const response = await fetch(`/api/items?${params}`, { credentials: 'include', signal });
+  if (!response.ok) {
+    throw new Error('Something went wrong.');
+  }
+  return response.json();
+}

@@ -244,3 +244,46 @@ export function WarningIcon({ className }: IconProps) {
     </OutlineIcon>
   );
 }
+
+export function SearchIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </OutlineIcon>
+  );
+}
+
+export function MapPinIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </OutlineIcon>
+  );
+}
+
+export function MessageIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+    </OutlineIcon>
+  );
+}
+
+export function SendIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M21 3 10 14" />
+      <path d="m21 3-7 18-4-7-7-4Z" />
+    </OutlineIcon>
+  );
+}
+
+export function FilterIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M4 6h16M7 12h10M10 18h4" />
+    </OutlineIcon>
+  );
+}
