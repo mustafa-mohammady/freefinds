@@ -1,14 +1,20 @@
 import type { Request, Response } from 'express';
 import { uploadImages } from '../config/cloudinary';
 import { Item } from '../models/Item';
-import { findAvailableItems, findMyItems } from '../services/itemService';
-import { checkNewItem, readListFilters } from '../validators/itemValidator';
+import {
+  deleteItem,
+  findAvailableItems,
+  findMyItems,
+  toEditForm,
+  updateItem,
+} from '../services/itemService';
+import { checkItem, readListFilters, readPhotoOrder } from '../validators/itemValidator';
 
 // POST /api/items   form data: title, category, address, latitude, longitude, details, photos
 export async function addItem(req: Request, res: Response) {
   const photos = (req.files ?? []) as Express.Multer.File[];
 
-  const error = checkNewItem(req.body, photos);
+  const error = checkItem(req.body, photos.length);
   if (error) {
     return res.status(400).json({ message: error });
   }
@@ -40,4 +46,43 @@ export async function listItems(req: Request, res: Response) {
 // GET /api/items/mine   own items, available and taken
 export async function listMyItems(_req: Request, res: Response) {
   res.json(await findMyItems(res.locals.userId));
+}
+
+// ----- Only for the owner (requireOwner puts the item in res.locals.item) -----
+
+// GET /api/items/mine/:id   the item for the Edit form
+export function getMyItem(_req: Request, res: Response) {
+  res.json(toEditForm(res.locals.item));
+}
+
+// PUT /api/items/:id   form data like "add", plus "order" (which photos, in which order)
+export async function editItem(req: Request, res: Response) {
+  const item = res.locals.item;
+  const newFiles = (req.files ?? []) as Express.Multer.File[];
+  const keptIds = item.photos.map((photo: { publicId: string }) => photo.publicId);
+
+  const order = readPhotoOrder(req.body.order, keptIds, newFiles.length);
+  const error = order ? checkItem(req.body, order.length) : 'Please choose 1–5 images';
+  if (error || !order) {
+    return res.status(400).json({ message: error });
+  }
+
+  res.json(toEditForm(await updateItem(item, req.body, order, newFiles)));
+}
+
+// DELETE /api/items/:id
+export async function removeItem(_req: Request, res: Response) {
+  await deleteItem(res.locals.item);
+  res.json({ message: 'Item deleted' });
+}
+
+// POST /api/items/:id/taken  and  /available   (owner; "I picked it up" comes in #208)
+export async function markTaken(_req: Request, res: Response) {
+  await res.locals.item.set({ status: 'taken' }).save();
+  res.json({ status: 'taken' });
+}
+
+export async function markAvailable(_req: Request, res: Response) {
+  await res.locals.item.set({ status: 'available', takenBy: undefined }).save();
+  res.json({ status: 'available' });
 }

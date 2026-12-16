@@ -60,3 +60,6 @@ const itemSchema = new mongoose.Schema(
 itemSchema.index({ location: '2dsphere' });
 
 export const Item = mongoose.model('Item', itemSchema);
+
+// One loaded item (with .save())
+export type ItemDocument = ReturnType<(typeof Item)['hydrate']>;
