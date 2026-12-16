@@ -6,6 +6,7 @@ import AllItemsPage from './pages/AllItemsPage';
 import ComingSoonPage from './pages/ComingSoonPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import LoginPage from './pages/LoginPage';
+import MyItemsPage from './pages/MyItemsPage';
 import SignupPage from './pages/SignupPage';
 
 function App() {
@@ -22,7 +23,7 @@ function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<AllItemsPage />} />
             <Route path="/add" element={<AddItemPage />} />
-            <Route path="/my-items" element={<ComingSoonPage title="My items" />} />
+            <Route path="/my-items" element={<MyItemsPage />} />
             <Route path="/profile" element={<ComingSoonPage title="Profile" />} />
           </Route>
         </Routes>

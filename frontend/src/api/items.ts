@@ -63,3 +63,36 @@ export async function listItems(
   }
   return response.json();
 }
+
+// ---------- My items ----------
+
+export type MyItem = {
+  id: string;
+  title: string;
+  status: 'available' | 'taken';
+  cover: string;
+  photoCount: number;
+  createdAt: string;
+};
+
+// fetch + the server message as error
+async function send(url: string, options: RequestInit = {}) {
+  const response = await fetch(url, { credentials: 'include', ...options });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message ?? 'Something went wrong. Please try again.');
+  }
+  return data;
+}
+
+export function listMyItems(): Promise<MyItem[]> {
+  return send('/api/items/mine');
+}
+
+export function deleteItem(id: string) {
+  return send(`/api/items/${id}`, { method: 'DELETE' });
+}
+
+export function setItemStatus(id: string, status: MyItem['status']) {
+  return send(`/api/items/${id}/${status}`, { method: 'POST' });
+}
