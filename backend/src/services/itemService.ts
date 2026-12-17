@@ -1,6 +1,6 @@
-import type { PipelineStage } from 'mongoose';
-import { thumbnailUrl } from '../config/cloudinary';
-import { Item } from '../models/Item';
+import mongoose, { type PipelineStage } from 'mongoose';
+import { deleteImage, thumbnailUrl, uploadImages } from '../config/cloudinary';
+import { Item, type ItemDocument } from '../models/Item';
 import type { ListFilters } from '../validators/itemValidator';
 
 const PAGE_SIZE = 20;
@@ -111,4 +111,83 @@ export async function findAvailableItems(filters: ListFilters) {
   }));
 
   return { items, page, hasMore: found.length > PAGE_SIZE };
+}
+
+// The logged-in user's own items (available and taken), newest first
+export async function findMyItems(userId: string) {
+  const items = await Item.find({ owner: userId }).sort({ createdAt: -1 });
+
+  return items.map((item) => ({
+    id: item.id,
+    title: item.title,
+    status: item.status,
+    cover: thumbnailUrl(item.photos[0].publicId),
+    photoCount: item.photos.length,
+    createdAt: item.createdAt,
+  }));
+}
+
+// One own item with everything the Edit form needs (also the exact point)
+export function toEditForm(item: ItemDocument) {
+  const [longitude, latitude] = item.location!.coordinates;
+  return {
+    id: item.id,
+    title: item.title,
+    category: item.category,
+    details: item.details ?? '',
+    address: item.address,
+    latitude,
+    longitude,
+    status: item.status,
+    photos: item.photos.map((photo) => ({
+      publicId: photo.publicId,
+      url: thumbnailUrl(photo.publicId),
+    })),
+  };
+}
+
+type Changes = {
+  title: string;
+  category: string;
+  address: string;
+  latitude: string;
+  longitude: string;
+  details?: string;
+};
+
+// Save the changes. order: kept photo ids and "new" (see readPhotoOrder).
+export async function updateItem(
+  item: ItemDocument,
+  changes: Changes,
+  order: string[],
+  newFiles: Express.Multer.File[],
+) {
+  const uploaded = await uploadImages(newFiles);
+  const oldPhotos = item.photos.map((photo) => ({ url: photo.url, publicId: photo.publicId }));
+
+  const photos = order.map((entry) =>
+    entry === 'new' ? uploaded.shift()! : oldPhotos.find((photo) => photo.publicId === entry)!,
+  );
+
+  item.set({
+    title: changes.title,
+    category: changes.category,
+    details: changes.details,
+    address: changes.address,
+    location: { type: 'Point', coordinates: [Number(changes.longitude), Number(changes.latitude)] },
+    photos,
+  });
+  await item.save();
+
+  // Only after saving: delete the removed photos in Cloudinary
+  const removed = oldPhotos.filter((photo) => !order.includes(photo.publicId));
+  await Promise.all(removed.map((photo) => deleteImage(photo.publicId)));
+  return item;
+}
+
+// Delete the item, its photos and its comments
+export async function deleteItem(item: ItemDocument) {
+  await mongoose.connection.collection('comments').deleteMany({ item: item._id });
+  await item.deleteOne();
+  await Promise.all(item.photos.map((photo) => deleteImage(photo.publicId)));
 }

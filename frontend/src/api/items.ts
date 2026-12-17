@@ -63,3 +63,58 @@ export async function listItems(
   }
   return response.json();
 }
+
+// ---------- My items ----------
+
+export type MyItem = {
+  id: string;
+  title: string;
+  status: 'available' | 'taken';
+  cover: string;
+  photoCount: number;
+  createdAt: string;
+};
+
+// fetch + the server message as error
+async function send(url: string, options: RequestInit = {}) {
+  const response = await fetch(url, { credentials: 'include', ...options });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(data?.message ?? 'Something went wrong. Please try again.');
+  }
+  return data;
+}
+
+export function listMyItems(): Promise<MyItem[]> {
+  return send('/api/items/mine');
+}
+
+export function deleteItem(id: string) {
+  return send(`/api/items/${id}`, { method: 'DELETE' });
+}
+
+export function setItemStatus(id: string, status: MyItem['status']) {
+  return send(`/api/items/${id}/${status}`, { method: 'POST' });
+}
+
+// ---------- Edit item ----------
+
+export type ItemForEdit = {
+  id: string;
+  title: string;
+  category: string;
+  details: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  photos: { publicId: string; url: string }[];
+};
+
+export function getMyItem(id: string): Promise<ItemForEdit> {
+  return send(`/api/items/mine/${id}`);
+}
+
+// formData like addItem, plus "order" (which saved photos stay, and where the new ones go)
+export function editItem(id: string, formData: FormData) {
+  return send(`/api/items/${id}`, { method: 'PUT', body: formData });
+}

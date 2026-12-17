@@ -9,8 +9,8 @@ type NewItem = {
   details?: string;
 };
 
-// Checks a new item. Returns the error message, or null if all is OK.
-export function checkNewItem(body: NewItem, photos: Express.Multer.File[]) {
+// Checks a new or changed item. Returns the error message, or null if all is OK.
+export function checkItem(body: NewItem, photoCount: number) {
   const title = body.title?.trim() ?? '';
   const latitude = Number(body.latitude);
   const longitude = Number(body.longitude);
@@ -30,13 +30,31 @@ export function checkNewItem(body: NewItem, photos: Express.Multer.File[]) {
   ) {
     return 'Please choose the pick-up location';
   }
-  if (photos.length < 1 || photos.length > 5) {
+  if (photoCount < 1 || photoCount > 5) {
     return 'Please choose 1–5 images';
   }
   if ((body.details?.length ?? 0) > 1000) {
     return 'Details can have max. 1000 characters';
   }
   return null;
+}
+
+// Edit: "order" says which photos to keep and where the new ones go, e.g.
+// ["freefinds/abc", "new", "freefinds/def"]  ("new" = the next uploaded file)
+// Returns the list of entries, or null if it does not fit the item and the files.
+export function readPhotoOrder(order: unknown, keptIds: string[], newCount: number) {
+  let list: unknown;
+  try {
+    list = JSON.parse(String(order));
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(list) || !list.every((entry) => typeof entry === 'string')) return null;
+
+  const kept = list.filter((entry) => entry !== 'new');
+  const allKnown = kept.every((id) => keptIds.includes(id)) && new Set(kept).size === kept.length;
+  const newOk = list.length - kept.length === newCount;
+  return allKnown && newOk ? (list as string[]) : null;
 }
 
 // ---------- Items list (GET /api/items) ----------
