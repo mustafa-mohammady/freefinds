@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { listItems, type FeedComment, type FeedFilters, type FeedItem } from '../api/items';
+import {
+  listItems,
+  setItemStatus,
+  type FeedComment,
+  type FeedFilters,
+  type FeedItem,
+} from '../api/items';
 import ConfirmDialog from '../components/ConfirmDialog';
 import {
   CategoryField,
@@ -82,17 +88,29 @@ export default function AllItemsPage() {
     }
   }
 
-  // "I picked it up": the item leaves the feed, with Undo.
-  // TODO (Taken API, issue #208): save it on the server.
-  function confirmPickedUp() {
+  // "I picked it up": saved on the server, then the item leaves the feed (with Undo)
+  async function confirmPickedUp() {
     if (!pickedItem) return;
     const item = pickedItem;
-    const index = items.indexOf(item);
-    setItems((old) => old.filter((i) => i !== item));
     setPickedItem(null);
+    try {
+      await setItemStatus(item.id, 'taken');
+    } catch (error) {
+      showMessage({ text: (error as Error).message, type: 'error' });
+      return;
+    }
+
+    const index = items.indexOf(item);
+    setItems((old) => old.filter((other) => other.id !== item.id));
     showMessage({
       text: 'Thanks! The item is no longer in the list.',
-      onUndo: () => setItems((old) => [...old.slice(0, index), item, ...old.slice(index)]),
+      onUndo: () => {
+        setItemStatus(item.id, 'available')
+          .then(() => setItems((old) => [...old.slice(0, index), item, ...old.slice(index)]))
+          .catch(() =>
+            showMessage({ text: 'Something went wrong. Please try again.', type: 'error' }),
+          );
+      },
     });
   }
 
@@ -264,7 +282,7 @@ export default function AllItemsPage() {
         cancelLabel="Cancel"
         confirmLabel="Yes, I took it"
         onCancel={() => setPickedItem(null)}
-        onConfirm={confirmPickedUp}
+        onConfirm={() => void confirmPickedUp()}
       >
         {pickedItem && (
           <>

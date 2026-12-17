@@ -62,19 +62,10 @@ export default function ItemDetailsPage() {
       await setItemStatus(item!.id, status);
       setItem({ ...item!, status });
       return true;
-    } catch {
-      showMessage({ text: ERROR, type: 'error' });
+    } catch (error) {
+      // e.g. "This item has already been taken"
+      showMessage({ text: (error as Error).message, type: 'error' });
       return false;
-    }
-  }
-
-  async function markTaken() {
-    setDialog(null);
-    if (await changeStatus('taken')) {
-      showMessage({
-        text: 'Thanks! The item is no longer in the list.',
-        onUndo: () => void changeStatus('available'),
-      });
     }
   }
 
@@ -89,11 +80,15 @@ export default function ItemDetailsPage() {
     }
   }
 
-  // TODO (Taken API, issue #208): save "I picked it up" on the server
-  function pickedUp() {
+  // Owner: "Mark as taken". Other user: "I picked it up". Both can undo.
+  async function markTaken() {
     setDialog(null);
-    showMessage({ text: 'Thanks! The item is no longer in the list.' });
-    navigate('/');
+    if (await changeStatus('taken')) {
+      showMessage({
+        text: 'Thanks! The item is no longer in the list.',
+        onUndo: () => void changeStatus('available'),
+      });
+    }
   }
 
   function commentAdded(comment: FeedComment) {
@@ -294,7 +289,7 @@ export default function ItemDetailsPage() {
         title="Did you pick up this item?"
         confirmLabel="Yes, I took it"
         onCancel={() => setDialog(null)}
-        onConfirm={pickedUp}
+        onConfirm={() => void markTaken()}
       >
         {ownerName} gets a message that you took it.
       </ConfirmDialog>
