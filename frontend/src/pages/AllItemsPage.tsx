@@ -227,6 +227,7 @@ export default function AllItemsPage() {
             <ItemPost
               key={item.id}
               item={item}
+              point={filters.point}
               myName={myName}
               myImage={session?.user.image ?? undefined}
               onPickedUp={() => setPickedItem(item)}

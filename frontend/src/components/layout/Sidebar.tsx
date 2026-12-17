@@ -1,11 +1,12 @@
 import { NavLink, useNavigate } from 'react-router';
 import { LogOutIcon } from '../icons';
 import Logo from '../Logo';
-import { navItems } from './navItems';
+import { navItems, useIsActive } from './navItems';
 
 // Desktop only: logo, menu and Log out on the left
 export default function Sidebar() {
   const navigate = useNavigate();
+  const isActive = useIsActive();
 
   function handleLogout() {
     // The real log out is added with the "Current user API" issue
@@ -23,12 +24,11 @@ export default function Sidebar() {
           <NavLink
             key={to}
             to={to}
-            end={to === '/'}
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-lg px-3 py-2.5 ${
-                isActive ? 'bg-brand-light font-semibold text-brand' : 'text-gray-700 hover:bg-page'
-              }`
-            }
+            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 ${
+              isActive(to)
+                ? 'bg-brand-light font-semibold text-brand'
+                : 'text-gray-700 hover:bg-page'
+            }`}
           >
             <Icon className="size-5" />
             {label}

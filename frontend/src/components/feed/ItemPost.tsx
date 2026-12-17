@@ -8,6 +8,8 @@ import PhotoGrid from './PhotoGrid';
 
 type ItemPostProps = {
   item: FeedItem;
+  // The location from the filters, so the details page can show the distance
+  point?: { lat: number; lng: number } | null;
   myName: string;
   myImage?: string;
   onPickedUp: () => void;
@@ -17,7 +19,14 @@ type ItemPostProps = {
 const chip = 'rounded-full bg-page px-2.5 py-1 text-xs font-semibold text-gray-700';
 
 // One post in the feed (like a Facebook post)
-export default function ItemPost({ item, myName, myImage, onPickedUp, onComment }: ItemPostProps) {
+export default function ItemPost({
+  item,
+  point,
+  myName,
+  myImage,
+  onPickedUp,
+  onComment,
+}: ItemPostProps) {
   const ownerName = item.owner?.name ?? 'Unknown';
   const distance = item.distanceKm !== undefined ? `${item.distanceKm} km away` : '';
   const comments = [...item.comments].reverse(); // oldest first, like a chat
@@ -49,7 +58,7 @@ export default function ItemPost({ item, myName, myImage, onPickedUp, onComment 
 
       <div className="px-5 pt-3 pb-4">
         <h2 className="text-xl font-bold">
-          <Link to={`/items/${item.id}`} className="hover:underline">
+          <Link to={`/items/${item.id}`} state={{ point }} className="hover:underline">
             {item.title}
           </Link>
         </h2>

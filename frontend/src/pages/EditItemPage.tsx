@@ -32,7 +32,7 @@ export default function EditItemPage() {
   async function save(formData: FormData) {
     await editItem(id, formData);
     showMessage({ text: 'Changes saved' });
-    navigate('/my-items'); // TODO: the details page, when it exists (#205)
+    navigate(`/items/${id}`);
   }
 
   return (
