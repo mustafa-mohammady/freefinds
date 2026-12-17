@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { listItems, type FeedFilters, type FeedItem } from '../api/items';
+import { listItems, type FeedComment, type FeedFilters, type FeedItem } from '../api/items';
 import ConfirmDialog from '../components/ConfirmDialog';
 import {
   CategoryField,
@@ -21,7 +21,11 @@ type Status = 'loading' | 'error' | 'done';
 export default function AllItemsPage() {
   const showMessage = useMessage();
   const { data: session } = authClient.useSession();
-  const myName = session?.user.name ?? '';
+  const me = {
+    id: session?.user.id ?? '',
+    name: session?.user.name ?? '',
+    image: session?.user.image ?? undefined,
+  };
 
   const [filters, setFilters] = useState<FeedFilters>(DEFAULT_FILTERS);
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -92,26 +96,23 @@ export default function AllItemsPage() {
     });
   }
 
-  // Writing a comment shows it on the post right away.
-  // TODO (Comments API, issue #207): save it on the server.
-  function addComment(item: FeedItem, text: string) {
-    const comment = {
-      id: crypto.randomUUID(),
-      text,
-      createdAt: new Date().toISOString(),
-      author: { name: myName, image: session?.user.image ?? undefined },
-    };
-    setItems((old) =>
-      old.map((i) =>
-        i === item
-          ? {
-              ...i,
-              commentCount: i.commentCount + 1,
-              comments: [comment, ...i.comments].slice(0, 2),
-            }
-          : i,
-      ),
-    );
+  // A new comment: first on the post (the feed shows the two newest)
+  function commentAdded(item: FeedItem, comment: FeedComment) {
+    changeItem(item, {
+      commentCount: item.commentCount + 1,
+      comments: [comment, ...item.comments].slice(0, 2),
+    });
+  }
+
+  function commentDeleted(item: FeedItem, comment: FeedComment) {
+    changeItem(item, {
+      commentCount: item.commentCount - 1,
+      comments: item.comments.filter((other) => other.id !== comment.id),
+    });
+  }
+
+  function changeItem(item: FeedItem, change: Partial<FeedItem>) {
+    setItems((old) => old.map((other) => (other.id === item.id ? { ...other, ...change } : other)));
   }
 
   // "2 items within 5 km of Kreuzberg, Berlin"
@@ -228,10 +229,10 @@ export default function AllItemsPage() {
               key={item.id}
               item={item}
               point={filters.point}
-              myName={myName}
-              myImage={session?.user.image ?? undefined}
+              me={me}
               onPickedUp={() => setPickedItem(item)}
-              onComment={(text) => addComment(item, text)}
+              onCommentAdded={(comment) => commentAdded(item, comment)}
+              onCommentDeleted={(comment) => commentDeleted(item, comment)}
             />
           ))}
           {hasMore && (

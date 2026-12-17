@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import type { FeedItem } from '../../api/items';
+import type { FeedComment, FeedItem } from '../../api/items';
 import { timeAgo } from '../../utils/timeAgo';
 import Avatar from '../Avatar';
 import { BoxIcon, MapPinIcon, MessageIcon } from '../icons';
@@ -10,10 +10,10 @@ type ItemPostProps = {
   item: FeedItem;
   // The location from the filters, so the details page can show the distance
   point?: { lat: number; lng: number } | null;
-  myName: string;
-  myImage?: string;
+  me: { id: string; name: string; image?: string };
   onPickedUp: () => void;
-  onComment: (text: string) => void;
+  onCommentAdded: (comment: FeedComment) => void;
+  onCommentDeleted: (comment: FeedComment) => void;
 };
 
 const chip = 'rounded-full bg-page px-2.5 py-1 text-xs font-semibold text-gray-700';
@@ -22,10 +22,10 @@ const chip = 'rounded-full bg-page px-2.5 py-1 text-xs font-semibold text-gray-7
 export default function ItemPost({
   item,
   point,
-  myName,
-  myImage,
+  me,
   onPickedUp,
-  onComment,
+  onCommentAdded,
+  onCommentDeleted,
 }: ItemPostProps) {
   const ownerName = item.owner?.name ?? 'Unknown';
   const distance = item.distanceKm !== undefined ? `${item.distanceKm} km away` : '';
@@ -85,9 +85,9 @@ export default function ItemPost({
         itemId={item.id}
         comments={comments}
         hiddenCount={item.commentCount - item.comments.length}
-        myName={myName}
-        myImage={myImage}
-        onSend={onComment}
+        me={me}
+        onAdded={onCommentAdded}
+        onDeleted={onCommentDeleted}
       />
     </article>
   );
