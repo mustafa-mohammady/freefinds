@@ -11,9 +11,6 @@ export const navItems = [
 // Only in the BottomBar (on desktop the Header links to the profile)
 export const profileItem = { to: '/profile', mobileLabel: 'Profile', icon: UserIcon };
 
-// Test user until the "Current user API" issue is done
-export const testUser = { name: 'Ali Karimi', firstName: 'Ali' };
-
 // Is this menu entry the current page? An item's page (/items/...) belongs to "All items".
 export function useIsActive() {
   const { pathname } = useLocation();
