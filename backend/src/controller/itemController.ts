@@ -91,13 +91,31 @@ export async function removeItem(_req: Request, res: Response) {
   res.json({ message: 'Item deleted' });
 }
 
-// POST /api/items/:id/taken  and  /available   (owner; "I picked it up" comes in #208)
+// ----- Taken (issue #208), after loadItem -----
+
+// POST /api/items/:id/taken   the owner ("Mark as taken") or another user ("I picked it up")
 export async function markTaken(_req: Request, res: Response) {
-  await res.locals.item.set({ status: 'taken' }).save();
+  const item = res.locals.item;
+  const userId = res.locals.userId;
+  const isOwner = String(item.owner) === userId;
+
+  if (item.status === 'taken') {
+    return res.status(400).json({ message: 'This item has already been taken' });
+  }
+
+  await item.set({ status: 'taken', takenBy: isOwner ? undefined : userId }).save();
   res.json({ status: 'taken' });
 }
 
+// POST /api/items/:id/available   the owner, or the user who just picked it up ("Undo")
 export async function markAvailable(_req: Request, res: Response) {
-  await res.locals.item.set({ status: 'available', takenBy: undefined }).save();
+  const item = res.locals.item;
+  const userId = res.locals.userId;
+
+  if (String(item.owner) !== userId && String(item.takenBy) !== userId) {
+    return res.status(403).json({ message: 'You can only change your own items' });
+  }
+
+  await item.set({ status: 'available', takenBy: undefined }).save();
   res.json({ status: 'available' });
 }
