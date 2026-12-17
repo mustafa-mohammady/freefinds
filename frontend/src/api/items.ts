@@ -19,7 +19,13 @@ export async function addItem(formData: FormData) {
 
 export type Person = { name: string; image?: string };
 
-export type FeedComment = { id: string; text: string; createdAt: string; author?: Person };
+export type FeedComment = {
+  id: string;
+  text: string;
+  createdAt: string;
+  authorId?: string | null;
+  author?: Person;
+};
 
 export type FeedItem = {
   id: string;

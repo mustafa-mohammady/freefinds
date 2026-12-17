@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
-import { deleteItem, getItem, setItemStatus, type ItemDetails } from '../api/items';
+import {
+  deleteItem,
+  getItem,
+  setItemStatus,
+  type FeedComment,
+  type ItemDetails,
+} from '../api/items';
 import Avatar from '../components/Avatar';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Gallery from '../components/details/Gallery';
@@ -90,18 +96,19 @@ export default function ItemDetailsPage() {
     navigate('/');
   }
 
-  // TODO (Comments API, issue #207): save the comment on the server
-  function addComment(text: string) {
-    const comment = {
-      id: crypto.randomUUID(),
-      text,
-      createdAt: new Date().toISOString(),
-      author: { name: session?.user.name ?? '', image: session?.user.image ?? undefined },
-    };
+  function commentAdded(comment: FeedComment) {
     setItem({
       ...item!,
       commentCount: item!.commentCount + 1,
       comments: [comment, ...item!.comments],
+    });
+  }
+
+  function commentDeleted(comment: FeedComment) {
+    setItem({
+      ...item!,
+      commentCount: item!.commentCount - 1,
+      comments: item!.comments.filter((other) => other.id !== comment.id),
     });
   }
 
@@ -242,9 +249,14 @@ export default function ItemDetailsPage() {
             itemId={item.id}
             comments={[...item.comments].reverse()}
             hiddenCount={0}
-            myName={session?.user.name ?? ''}
-            myImage={session?.user.image ?? undefined}
-            onSend={addComment}
+            me={{
+              id: session?.user.id ?? '',
+              name: session?.user.name ?? '',
+              image: session?.user.image ?? undefined,
+            }}
+            isItemOwner={item.isOwner}
+            onAdded={commentAdded}
+            onDeleted={commentDeleted}
             showAll
             closed={isTaken}
           />

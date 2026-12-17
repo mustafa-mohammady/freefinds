@@ -224,6 +224,14 @@ export function ArrowUpIcon({ className }: IconProps) {
   );
 }
 
+export function DotsIcon({ className }: IconProps) {
+  return (
+    <OutlineIcon className={className}>
+      <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />
+    </OutlineIcon>
+  );
+}
+
 export function PencilIcon({ className }: IconProps) {
   return (
     <OutlineIcon className={className}>
