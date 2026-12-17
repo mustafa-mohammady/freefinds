@@ -12,6 +12,8 @@ type CommentAreaProps = {
   myName: string;
   myImage?: string;
   onSend: (text: string) => void;
+  showAll?: boolean; // details page: all comments also on phones
+  closed?: boolean; // taken item: no new comments
 };
 
 // Comments of a post and the "Write a comment" field
@@ -22,9 +24,11 @@ export default function CommentArea({
   myName,
   myImage,
   onSend,
+  showAll: showAllAtStart = false,
+  closed = false,
 }: CommentAreaProps) {
   const [text, setText] = useState('');
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(showAllAtStart);
 
   // Phones show only the newest comment until "View more" is pressed
   const hiddenOnPhone = showAll ? 0 : Math.max(comments.length - 1, 0);
@@ -70,7 +74,9 @@ export default function CommentArea({
         <p className="text-sm text-gray-500">+ {hiddenCount} older on the details page</p>
       )}
 
-      <form onSubmit={send} className="flex items-end gap-2">
+      {closed && <p className="text-sm text-gray-500">Comments are closed.</p>}
+
+      <form onSubmit={send} className={closed ? 'hidden' : 'flex items-end gap-2'}>
         <Avatar name={myName} imageUrl={myImage} className="mb-1 hidden size-8 md:flex" />
         <FormField id={`comment-${itemId}`} label="Write a comment" className="flex-1">
           <div className="flex items-center gap-2">

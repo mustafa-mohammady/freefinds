@@ -118,3 +118,30 @@ export function getMyItem(id: string): Promise<ItemForEdit> {
 export function editItem(id: string, formData: FormData) {
   return send(`/api/items/${id}`, { method: 'PUT', body: formData });
 }
+
+// ---------- Item details ----------
+
+export type ItemDetails = {
+  id: string;
+  title: string;
+  details?: string;
+  category: string;
+  status: 'available' | 'taken';
+  photos: string[];
+  owner: (Person & { username?: string }) | null;
+  isOwner: boolean;
+  createdAt: string;
+  distanceKm?: number;
+  directions: { lat: number; lng: number }; // about 100 m exact, for Google Maps
+  commentCount: number;
+  comments: FeedComment[]; // newest first
+};
+
+// point: where the user is (from the feed), to show the distance
+export function getItem(
+  id: string,
+  point?: { lat: number; lng: number } | null,
+): Promise<ItemDetails> {
+  const params = point ? `?lat=${point.lat}&lng=${point.lng}` : '';
+  return send(`/api/items/${id}${params}`);
+}
