@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   addItem,
   editItem,
+  getItem,
   getMyItem,
   listItems,
   listMyItems,
@@ -19,10 +20,11 @@ itemRoutes.use(requireAuth);
 
 itemRoutes.get('/', listItems);
 itemRoutes.post('/', uploadPhotos, addItem);
-
-// Own items
 itemRoutes.get('/mine', listMyItems);
 itemRoutes.get('/mine/:id', requireOwner, getMyItem);
+itemRoutes.get('/:id', getItem); // after /mine, so "mine" is not taken as an id
+
+// Only the owner
 itemRoutes.put('/:id', requireOwner, uploadPhotos, editItem);
 itemRoutes.delete('/:id', requireOwner, removeItem);
 itemRoutes.post('/:id/taken', requireOwner, markTaken);

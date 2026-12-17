@@ -10,6 +10,56 @@ function escapeRegex(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+type Near = { lat: number; lng: number; km?: number };
+
+// With a location: $geoNear adds "distance" (in meters). It must be the first step.
+function startPipeline(match: Record<string, unknown>, near?: Near): PipelineStage[] {
+  if (!near) return [{ $match: match }];
+  return [
+    {
+      $geoNear: {
+        near: { type: 'Point', coordinates: [near.lng, near.lat] },
+        distanceField: 'distance',
+        spherical: true,
+        query: match,
+        ...(near.km && { maxDistance: near.km * 1000 }),
+      },
+    },
+  ];
+}
+
+// Name, username and picture of a user (owner or comment author)
+function userLookup(field: string): PipelineStage.Lookup {
+  return {
+    $lookup: {
+      from: 'user',
+      localField: field,
+      foreignField: '_id',
+      pipeline: [{ $project: { _id: 0, name: 1, username: 1, image: 1 } }],
+      as: field,
+    },
+  };
+}
+
+// All comments of the item, newest first, with their author (collection from issue #207)
+const commentsLookup: PipelineStage.Lookup = {
+  $lookup: {
+    from: 'comments',
+    let: { itemId: '$_id' },
+    pipeline: [
+      { $match: { $expr: { $eq: ['$item', '$$itemId'] } } },
+      { $sort: { createdAt: -1 } },
+      userLookup('author'),
+      { $project: { _id: 0, id: '$_id', text: 1, createdAt: 1, author: { $first: '$author' } } },
+    ],
+    as: 'comments',
+  },
+};
+
+function toKm(meters?: number) {
+  return meters === undefined ? undefined : Math.round(meters / 100) / 10;
+}
+
 // Available items for the feed, with filters, distance, uploader and comments
 export async function findAvailableItems(filters: ListFilters) {
   const { q, category, near, sort, page } = filters;
@@ -22,51 +72,13 @@ export async function findAvailableItems(filters: ListFilters) {
     match.$or = [{ title: search }, { details: search }];
   }
 
-  // 2. With a location: $geoNear adds "distance" (in meters). It must be the first step.
-  const pipeline: PipelineStage[] = near
-    ? [
-        {
-          $geoNear: {
-            near: { type: 'Point', coordinates: [near.lng, near.lat] },
-            distanceField: 'distance',
-            spherical: true,
-            query: match,
-            ...(near.km && { maxDistance: near.km * 1000 }),
-          },
-        },
-      ]
-    : [{ $match: match }];
+  // 2. With a location: also the distance
+  const pipeline = startPipeline(match, near);
 
-  // 3. Comments (collection "comments", built in the Comments issue)
-  pipeline.push(
-    {
-      $lookup: {
-        from: 'comments',
-        let: { itemId: '$_id' },
-        pipeline: [
-          { $match: { $expr: { $eq: ['$item', '$$itemId'] } } },
-          { $sort: { createdAt: -1 } },
-          // Who wrote it: only name and picture
-          {
-            $lookup: {
-              from: 'user',
-              localField: 'author',
-              foreignField: '_id',
-              pipeline: [{ $project: { _id: 0, name: 1, image: 1 } }],
-              as: 'author',
-            },
-          },
-          {
-            $project: { _id: 0, id: '$_id', text: 1, createdAt: 1, author: { $first: '$author' } },
-          },
-        ],
-        as: 'comments',
-      },
-    },
-    {
-      $addFields: { commentCount: { $size: '$comments' }, comments: { $slice: ['$comments', 2] } },
-    },
-  );
+  // 3. Comments: count all, keep the two newest
+  pipeline.push(commentsLookup, {
+    $addFields: { commentCount: { $size: '$comments' }, comments: { $slice: ['$comments', 2] } },
+  });
 
   // 4. Order, then one page (one extra item to know if there is more)
   const order: Record<ListFilters['sort'], Record<string, 1 | -1>> = {
@@ -80,19 +92,8 @@ export async function findAvailableItems(filters: ListFilters) {
     { $limit: PAGE_SIZE + 1 },
   );
 
-  // 5. Uploader: only name and picture
-  pipeline.push(
-    {
-      $lookup: {
-        from: 'user',
-        localField: 'owner',
-        foreignField: '_id',
-        pipeline: [{ $project: { _id: 0, name: 1, image: 1 } }],
-        as: 'owner',
-      },
-    },
-    { $set: { owner: { $first: '$owner' } } },
-  );
+  // 5. Uploader
+  pipeline.push(userLookup('owner'), { $set: { owner: { $first: '$owner' } } });
 
   const found = await Item.aggregate(pipeline);
 
@@ -103,7 +104,7 @@ export async function findAvailableItems(filters: ListFilters) {
     details: item.details,
     category: item.category,
     photos: item.photos.map((photo: { publicId: string }) => thumbnailUrl(photo.publicId)),
-    distanceKm: item.distance === undefined ? undefined : Math.round(item.distance / 100) / 10,
+    distanceKm: toKm(item.distance),
     owner: item.owner ?? null,
     createdAt: item.createdAt,
     commentCount: item.commentCount,
@@ -190,4 +191,39 @@ export async function deleteItem(item: ItemDocument) {
   await mongoose.connection.collection('comments').deleteMany({ item: item._id });
   await item.deleteOne();
   await Promise.all(item.photos.map((photo) => deleteImage(photo.publicId)));
+}
+
+// One item for the details page (available or taken). The exact point is never sent:
+// "directions" is rounded to about 100 m.
+export async function findItemDetails(id: string, userId: string, near?: Near) {
+  const pipeline = startPipeline({ _id: new mongoose.Types.ObjectId(id) }, near);
+  pipeline.push(
+    commentsLookup,
+    // Before the owner is replaced by name and picture: is it the logged-in user?
+    { $set: { isOwner: { $eq: ['$owner', new mongoose.Types.ObjectId(userId)] } } },
+    userLookup('owner'),
+    { $set: { owner: { $first: '$owner' } } },
+  );
+
+  const [item] = await Item.aggregate(pipeline);
+  if (!item) return null;
+
+  const [longitude, latitude] = item.location.coordinates;
+  const round = (value: number) => Math.round(value * 1000) / 1000;
+
+  return {
+    id: item._id,
+    title: item.title,
+    details: item.details,
+    category: item.category,
+    status: item.status,
+    photos: item.photos.map((photo: { url: string }) => photo.url),
+    owner: item.owner ?? null,
+    isOwner: item.isOwner,
+    createdAt: item.createdAt,
+    distanceKm: toKm(item.distance),
+    directions: { lat: round(latitude), lng: round(longitude) },
+    commentCount: item.comments.length,
+    comments: item.comments,
+  };
 }

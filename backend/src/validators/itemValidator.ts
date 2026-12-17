@@ -120,3 +120,11 @@ export function readListFilters(query: Record<string, unknown>): {
 
   return { filters: { q: q || undefined, category, near, sort, page } };
 }
+
+// Details page: optional ?lat=&lng= for the distance. Wrong values are ignored.
+export function readPoint(query: Record<string, unknown>) {
+  const lat = Number(text(query.lat) || NaN);
+  const lng = Number(text(query.lng) || NaN);
+  const ok = Math.abs(lat) <= 90 && Math.abs(lng) <= 180; // false for NaN
+  return ok ? { lat, lng } : undefined;
+}

@@ -4,11 +4,13 @@ import { Item } from '../models/Item';
 import {
   deleteItem,
   findAvailableItems,
+  findItemDetails,
   findMyItems,
   toEditForm,
   updateItem,
 } from '../services/itemService';
-import { checkItem, readListFilters, readPhotoOrder } from '../validators/itemValidator';
+import mongoose from 'mongoose';
+import { checkItem, readListFilters, readPhotoOrder, readPoint } from '../validators/itemValidator';
 
 // POST /api/items   form data: title, category, address, latitude, longitude, details, photos
 export async function addItem(req: Request, res: Response) {
@@ -46,6 +48,19 @@ export async function listItems(req: Request, res: Response) {
 // GET /api/items/mine   own items, available and taken
 export async function listMyItems(_req: Request, res: Response) {
   res.json(await findMyItems(res.locals.userId));
+}
+
+// GET /api/items/:id?lat=&lng=   one item for the details page
+export async function getItem(req: Request, res: Response) {
+  const id = String(req.params.id);
+  const item = mongoose.isValidObjectId(id)
+    ? await findItemDetails(id, res.locals.userId, readPoint(req.query))
+    : null;
+
+  if (!item) {
+    return res.status(404).json({ message: 'This item does not exist anymore' });
+  }
+  res.json(item);
 }
 
 // ----- Only for the owner (requireOwner puts the item in res.locals.item) -----
