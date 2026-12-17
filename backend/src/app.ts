@@ -2,6 +2,7 @@ import { toNodeHandler } from 'better-auth/node';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { auth } from './lib/auth';
 import { authRoutes } from './routes/authRoutes';
+import { commentRoutes } from './routes/commentRoutes';
 import { itemRoutes } from './routes/itemRoutes';
 export const app = express();
 
@@ -24,6 +25,7 @@ app.get('/api/health', (req, res) => {
 
 // Items
 app.use('/api/items', itemRoutes);
+app.use('/api/comments', commentRoutes);
 
 // Errors that no route handled (e.g. Cloudinary or database down)
 // Express needs all 4 parameters to know this is the error handler

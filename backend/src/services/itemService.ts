@@ -49,8 +49,18 @@ const commentsLookup: PipelineStage.Lookup = {
     pipeline: [
       { $match: { $expr: { $eq: ['$item', '$$itemId'] } } },
       { $sort: { createdAt: -1 } },
+      { $set: { authorId: { $toString: '$author' } } },
       userLookup('author'),
-      { $project: { _id: 0, id: '$_id', text: 1, createdAt: 1, author: { $first: '$author' } } },
+      {
+        $project: {
+          _id: 0,
+          id: '$_id',
+          text: 1,
+          createdAt: 1,
+          authorId: 1,
+          author: { $first: '$author' },
+        },
+      },
     ],
     as: 'comments',
   },
